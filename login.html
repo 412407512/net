@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>شبكة على كيفك | تسجيل الدخول</title>
+    <link rel="stylesheet" href="./css2.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script>
+        // تعريف الدالة أولاً لضمان عدم حدوث ReferenceError
+        function getArabicError(errorText) {
+            if (!errorText || errorText.trim() === "") return "";
+
+            const errors = {
+                "invalid username or password": "رقم الكرت أو كلمة المرور غير صحيحة.",
+                "user $(username) is not allowed to log in from this MAC address": "هذا الكرت مقيد بجهاز آخر.",
+                "user $(username) has reached uptime limit": "انتهى الوقت المسموح به لهذا الكرت.",
+                "user $(username) has reached traffic limit": "انتهى رصيد البيانات لهذا الكرت.",
+                "no more sessions are allowed for user $(username)": "الكرت مستخدم حالياً في جهاز آخر.",
+                "simultaneous session limit reached": "تجاوزت الحد الأقصى للأجهزة المتصلة بنفس الكرت.",
+                "RADIUS server is not responding": "سيرفر الشبكة لا يستجيب حالياً."
+            };
+
+            return errors[errorText.toLowerCase()] || errorText;
+        }
+
+        function closeError() {
+            const errorBox = document.getElementById('error-popup');
+            if (errorBox) {
+                errorBox.style.opacity = "0";
+                errorBox.style.top = "-50px";
+                setTimeout(() => { errorBox.remove(); }, 400);
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div class="header-wave">
+        <div id="slider-box" style="text-align: center; margin-bottom: 10px; min-height: 60px;">
+            <h2 id="slide-title" style="margin:0; transition: 0.5s;">على كيفك</h2>
+            <p id="slide-desc" style="font-size: 12px; opacity: 0.8; transition: 0.5s;">أهلاً بك في عالم السرعة</p>
+        </div>
+        <div class="logo-container"><img src="IMG_3801.png" alt="Logo"></div>
+    </div>
+
+    <div class="main-content">
+        <div id="login-section" class="page active">
+            <div class="glass-card animate-up">
+                <form id="auth-form" action="$(link-login-only)" method="post" onsubmit="return startLoginProcess();">
+                    <input type="hidden" name="dst" value="$(link-orig)" />
+                    <input type="hidden" name="popup" value="true" />
+
+                    <div class="input-group">
+                        <i class="fas fa-user icon-inside"></i>
+                        <input type="number" id="user-field" value="$(username)" name="username"
+                            placeholder="اسم المستخدم (رقم الكرت)" required autofocus>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fas fa-lock icon-inside"></i>
+                        <input type="password" id="pass-field" name="password" placeholder="كلمة المرور">
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="login-btn">
+                        <span>اتصل الآن</span> <i class="fas fa-bolt"></i>
+                    </button>
+                </form>
+            </div>
+            $(if error)
+            <div id="error-popup" class="error-toast animate-slide-in">
+                <div class="error-content">
+                    <div class="error-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <div class="error-text">
+                        <strong>تنبيه من النظام</strong>
+                        <p id="error-msg-text"></p>
+
+                    </div>
+                    <button class="close-error" onclick="closeError()">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="error-progress"></div>
+                <script>
+                    // عند تحميل الصفحة، نأخذ خطأ ميكروتيك ونترجمه ثم نعرضه
+                    // window.onload = function () {
+                    const rawError = "$(error)";
+                    document.getElementById('error-msg-text').innerText = getArabicError(rawError);
+
+                    // تشغيل المؤقت لإغلاق الرسالة
+                    setTimeout(closeError, 6000);
+                    // };
+                </script>
+            </div>
+            $(endif)
+            <div id="last-card-area" class="glass-card animate-up"
+                style="display:none; text-align:center; border-top: 3px solid var(--accent-color); margin-top:20px;">
+                <p style="font-size:12px; color:var(--text-light)">هل تريد استخدام كرتك الأخير؟</p>
+                <div id="last-val"
+                    style="font-weight:bold; font-size: 18px; margin-bottom:10px; color: var(--text-dark);"></div>
+                <button onclick="quickConnect()" class="btn-secondary">دخول سريع</button>
+            </div>
+        </div>
+
+        <div id="plans-section" class="page" style="display:none">
+            <h3 class="section-title"><i class="fas fa-shopping-cart"></i> باقات الانترنت</h3>
+            <div id="plans-grid" class="grid-list"></div>
+        </div>
+        <div id="resellers-section" class="page" style="display:none">
+            <h3 class="section-title"><i class="fas fa-map-marked-alt"></i> نقاط البيع</h3>
+            <div id="resellers-grid" class="grid-list"></div>
+        </div>
+        <div id="support-section" class="page" style="display:none">
+            <h3 class="section-title"><i class="fas fa-headset"></i> الدعم الفني</h3>
+            <div class="glass-card animate-up" style="text-align: center; padding: 20px;">
+                <div class="support-grid">
+
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <a href="javascript:void(0)" class="nav-item active" onclick="showTab('login-section', this)">
+                <svg class="g-icon" viewBox="0 -960 960 960">
+                    <path
+                        d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z" />
+                </svg>
+                <span>الرئيسية</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showTab('plans-section', this)">
+                <svg class="g-icon" viewBox="0 -960 960 960">
+                    <path
+                        d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q150 0 255 105t105 255q0 150-105 255T480-120Zm0-80q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-117 0-198.5 81.5T200-480q0 117 81.5 198.5T480-200Zm0-120q67 0 113.5-46.5T640-480q0-67-46.5-113.5T480-640q-67 0-113.5 46.5T320-480q0 67 46.5 113.5T480-320Zm0-80q33 0 56.5-23.5T560-480q0-33-23.5-56.5T480-560q-33 0-56.5 23.5T400-480q0 33 23.5 56.5T480-400Zm0-80Z" />
+                </svg>
+                <span>الباقات</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showTab('resellers-section', this)">
+                <svg class="g-icon" viewBox="0 -960 960 960">
+                    <path
+                        d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0-109 69.5-178.5T480-800Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 105.5-254T480-910q141 0 240.5 104T820-552q0 116-79.5 233.5T480-80Zm0-472Z" />
+                </svg>
+                <span>الموزعين</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showTab('support-section', this)">
+                <svg class="g-icon" viewBox="0 -960 960 960">
+                    <path
+                        d="M480-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM160-240v-80h80v-160q0-85 50-149.5T420-714v-26q0-25 17.5-42.5T480-800q25 0 42.5 17.5T540-740v26q80 20 130 84.5T720-480v160h80v80H160Zm320-120Zm0 280q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-320h320v-160q0-66-47-113t-113-47q-66 0-113 47t-47 113v160Z" />
+                </svg>
+                <span>الدعم</span>
+            </a>
+        </nav>
+
+        <div id="loader" class="loader-overlay" style="display:none;">
+            <div class="spinner"></div> جار تسجيل الدخول
+        </div>
+
+        <script>
+
+
+
+            function showTab(id, el) {
+                document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+                document.getElementById(id).style.display = 'block';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                if (el) el.classList.add('active');
+            }
+            function startLoginProcess() {
+
+                document.getElementById('loader').style.display = 'flex';
+                saveDataInStorage();
+            }
+            function saveDataInStorage() {
+                const u = document.getElementById('user-field').value.trim();
+                const p = document.getElementById('pass-field').value.trim();
+                if (u.trim() === "") return false;
+                localStorage.setItem('saved_u', u);
+                localStorage.setItem('saved_p', p);
+
+                setTimeout(() => {
+                    document.getElementById('auth-form').submit();
+                }, 1000);
+            }
+            function quickConnect() {
+                document.getElementById('user-field').value = localStorage.getItem("saved_u");
+                document.getElementById('pass-field').value = localStorage.getItem("saved_p");
+                startLoginProcess()
+            }
+            function startSlider() {
+                if (!window.SamiConfig) return;
+                let i = 0;
+                setInterval(() => {
+                    i = (i + 1) % SamiConfig.slider.length;
+                    document.getElementById('slide-title').innerText = SamiConfig.slider[i].title;
+                    document.getElementById('slide-desc').innerText = SamiConfig.slider[i].desc;
+                }, 4000);
+            }
+            function loadData() {
+                const savedU = localStorage.getItem('saved_u');
+                if (savedU) {
+                    document.getElementById('last-card-area').style.display = 'block';
+                    document.getElementById('last-val').innerText = savedU;
+                }
+                if (!window.SamiConfig) return;
+
+                // الباقات
+                if (SamiConfig.plans) {
+                    document.getElementById('plans-grid').innerHTML = SamiConfig.plans.map(p => `
+                    <div class="item-row animate-up">
+                        <div class="item-info">
+                            <div class="item-name">${p.name}</div>
+                            <div class="item-desc">${p.info}</div>
+                        </div>
+                        <div class="price-pill">${p.price}</div>
+                    </div>`).join('');
+                }
+
+                // الموزعين (تصميم جديد كلياً)
+                if (SamiConfig.resellers) {
+                    if (SamiConfig.resellers) {
+                        document.getElementById('resellers-grid').innerHTML = SamiConfig.resellers.map(r => `
+            <div class="item-row animate-up">
+                <div class="item-info">
+                    <div class="item-name">
+                        <svg class="g-icon-inline" viewBox="0 -960 960 960" style="fill:var(--accent-color); width:18px; margin-left:8px; vertical-align:middle;">
+                            <path d="M240-160v-366q-40-10-60-44t-20-70q0-58 41-99t99-41q38 0 69 19.5t41 50.5q10-31 41-50.5t69-19.5q38 0 69 19.5t41 50.5q10-31 41-50.5t69-19.5q58 0 99 41t41 99q0 36-20 70t-60 44v366H240Zm80-80h320v-280q-15 4-29.5 5.5T580-513q-33 0-60.5-13.5T480-565q-12 25-39.5 38.5T380-513q-16 0-30.5-1.5T320-520v280Z"/>
+                        </svg>
+                        ${r.name}
+                    </div>
+                    <div class="item-desc">
+                        <svg class="g-icon-inline" viewBox="0 -960 960 960" style="fill:var(--text-light); width:14px; margin-left:5px; vertical-align:middle;">
+                            <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 400Q319-217 239.5-334.5T160-552q0-150 105.5-254T480-910q141 0 240.5 104T820-552q0 116-79.5 233.5T480-80Z"/>
+                        </svg>
+                        ${r.address}
+                    </div>
+                </div>
+                ${r.phone ? `
+                    <a href="tel:${r.phone}" class="call-btn">
+                        <svg viewBox="0 -960 960 960" style="fill:var(--accent-color); width:18px;">
+                            <path d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13.5 22.5l26 162q2 14-1.5 27T375-598L273-496q32 46 76.5 90.5T440-329l102-102q14-14 27-17.5t27 1.5l162 26q13 2 22.5 13t9.5 25v162q0 18-12 30t-30 12Z"/>
+                        </svg>
+                    </a>` :
+                                `<div class="status-pill">نشط</div>`
+                            }
+            </div>`).join('');
+                        const supportContainer = document.querySelector('.support-grid'); // تأكد أن لديك div بهذا الـ ID
+                        if (supportContainer) {
+                            supportContainer.innerHTML = `
+            <a href="${SamiConfig.support.whatsapp}" class="support-card whatsapp animate-up">
+                <svg viewBox="0 0 24 24"><path d="M12.012 2c-5.508 0-9.987 4.479-9.987 9.987 0 1.758.459 3.411 1.266 4.848L2 22l5.304-1.392c1.401.765 2.994 1.2 4.708 1.2 5.508 0 9.987-4.479 9.987-9.987 0-5.508-4.479-9.987-9.987-9.987zm4.611 14.202c-.21.597-1.212 1.134-1.674 1.206-.462.072-.894.279-3.057-.591-2.163-.87-3.546-3.069-3.654-3.213-.108-.144-.876-1.164-.876-2.226 0-1.062.555-1.581.753-1.791.198-.21.432-.264.576-.264.144 0 .288.006.414.012.132.006.306-.048.48.369.18.417.615 1.497.669 1.608.054.111.09.24.015.39-.075.15-.114.243-.228.375-.114.132-.243.294-.348.396-.12.12-.246.252-.105.495.141.243.627 1.035 1.347 1.674.924.819 1.701 1.074 1.944 1.194.243.12.384.102.528-.063.144-.165.615-.717.78-.963.165-.246.33-.204.555-.117.225.087 1.425.672 1.671.795.246.123.411.183.471.285.06.102.06.591-.15 1.188z"/></svg>
+                <span>واتساب</span>
+            </a>
+            <a href="tel:${SamiConfig.support.phone}" class="support-card phone animate-up">
+                <svg viewBox="0 -960 960 960"><path d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13.5 22.5l26 162q2 14-1.5 27T375-598L273-496q32 46 76.5 90.5T440-329l102-102q14-14 27-17.5t27 1.5l162 26q13 2 22.5 13t9.5 25v162q0 18-12 30t-30 12Z"/></svg>
+                <span>اتصال هاتفي</span>
+            </a>
+        `;
+                        }
+                    }
+                }
+
+                // الدعم
+                if (SamiConfig.support) {
+                    document.querySelectorAll('.whatsapp').forEach(el => el.href = SamiConfig.support.whatsapp);
+                    document.querySelectorAll('.phone').forEach(el => el.href = "tel:" + SamiConfig.support.phone);
+                }
+            }
+            window.onload = function () { startSlider(); loadData(); };
+        </script>
+</body>
+
+</html>

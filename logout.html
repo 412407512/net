@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="refresh" content="5; url=$(link-login)">
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>تم تسجيل الخروج - شبكتي</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        function openLogin() {
+            // إظهار اللودر الخاص بك ليعرف المستخدم أن التحويل جاري
+            if (document.querySelector('.loader-overlay')) {
+                document.querySelector('.loader-overlay').style.display = 'flex';
+            }
+
+            // التحويل المباشر في نفس الصفحة لتجنب حظر النوافذ المنبثقة
+            location.href = '$(link-login)';
+
+            return false;
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="header-wave">
+        <h2 style="margin:0; font-size: 22px;">تم تسجيل الخروج</h2>
+        <p style="opacity: 0.9; font-size: 14px;">شكراً لاستخدامك خدمتنا</p>
+    </div>
+
+    <div class="main-content">
+        <div class="glass-card animate-up">
+
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div
+                    style="width: 70px; height: 70px; background: #f0fdf4; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <svg viewBox="0 -960 960 960" style="width: 40px; fill: #22c55e;">
+                        <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
+                    </svg>
+                </div>
+                <h3 style="color: var(--text-dark); margin-top: 15px;">تم قطع الاتصال بنجاح</h3>
+            </div>
+
+            <div class="status-info-box"
+                style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:15px; overflow:hidden;">
+
+                <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eee;">
+                    <span style="color:var(--text-light);">اسم المستخدم:</span>
+                    <strong>$(username)</strong>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eee;">
+                    <span style="color:var(--text-light);">مدة الاتصال:</span>
+                    <strong>$(uptime)</strong>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eee;">
+                    <span style="color:var(--text-light);">إجمالي الاستهلاك:</span>
+                    <strong style="color:var(--accent-color);">$(bytes-out-nice)</strong>
+                </div>
+
+                $(if session-time-left)
+                <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eee;">
+                    <span style="color:var(--text-light);">المتبقي في الكرت:</span>
+                    <strong style="color:#2563eb;">$(session-time-left)</strong>
+                </div>
+                $(endif)
+
+                <div style="display:flex; justify-content:space-between; padding:12px;">
+                    <span style="color:var(--text-light);">عنوان IP:</span>
+                    <small>$(ip)</small>
+                </div>
+            </div>
+
+            <form action="$(link-login)" name="login" onSubmit="return openLogin()">
+                <button type="submit" class="btn-primary">
+                    <svg viewBox="0 -960 960 960" style="width:20px; fill:white;">
+                        <path
+                            d="M480-120v-80h280v-560H480v-80h280q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H480Zm-80-160-55-58 102-102H120v-80h327L345-622l55-58 200 200-200 200Z" />
+                    </svg>
+                    تسجيل دخول مرة أخرى
+                </button>
+            </form>
+
+        </div>
+
+        <div id="loader" class="loader-overlay" style="display:none;">
+            <div class="spinner"></div> جار تسجيل الدخول
+        </div>
+    </div>
+
+</body>
+
+</html>
